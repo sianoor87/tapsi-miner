@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAPSI MINER</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101318;color:#fff;font-family:Arial,sans-serif}
+.app{max-width:480px;margin:auto;padding:20px 16px 100px}
+header{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}
+.brand{font-size:23px;font-weight:900}.brand span{color:#ff922b}
+.status{font-size:11px;color:#8b929d;background:#202630;padding:8px 12px;border-radius:20px}
+.page{display:none}.page.active{display:block}
+.card{background:#1c232d;border:1px solid #29313d;border-radius:18px;padding:20px;margin-bottom:15px}
+.welcome,.small{color:#aab1bb;font-size:13px}h2{font-size:23px;margin:10px 0 18px}
+h3{font-size:18px}.balance{font-size:35px;font-weight:bold;color:#ff982e}
+.miner{height:185px;border-radius:20px;background:linear-gradient(140deg,#49301b,#202630);display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:15px}
+.miner-icon{font-size:65px}.miner-name{font-weight:bold;font-size:18px;margin-top:8px}
+.miner-sub{color:#aab1bb;font-size:12px;margin-top:5px}
+.progress{height:8px;background:#343c48;border-radius:10px;margin:15px 0}.progress div{width:35%;height:100%;background:#ff922b;border-radius:10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}.stat{background:#252d38;padding:15px;border-radius:13px}
+.stat strong{display:block;font-size:19px;margin-top:8px}.stat span{font-size:12px;color:#aab1bb}
+.buttons{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:15px 0}
+button{border:0;border-radius:12px;padding:15px;font-size:14px;font-weight:bold;cursor:pointer}
+.primary{background:#ff922b;color:#17191d}.secondary{background:#303946;color:white}.action{width:100%;margin-top:12px}
+input,select{width:100%;padding:14px;background:#111720;border:1px solid #3a4553;border-radius:11px;color:white;font-size:14px;margin-top:9px}
+label{font-size:13px;color:#c5cbd3;display:block;margin-top:18px}
+.address{font-size:11px;word-break:break-all;color:#ffb36b;background:#111720;padding:12px;border-radius:10px;margin-top:8px}
+.note{font-size:12px;line-height:1.7;color:#9da6b2;margin-top:12px}
+nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:#171d26;border-top:1px solid #303946;display:flex;justify-content:space-around;padding:12px 4px calc(12px + env(safe-area-inset-bottom))}
+nav button{background:transparent;color:#929ba8;padding:8px 5px;font-size:11px}nav button.active{color:#ff9a37}
+nav button span{display:block;font-size:19px;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div class="app">
+<header><div class="brand">TAPSI <span>MINER</span></div><div class="status">● SYSTEM ONLINE</div></header>
+<section id="home" class="page active">
+<div class="card"><div class="welcome">Welcome back, Miner!</div><h2>Your Total Balance</h2><div class="balance">$0.00</div><div class="small">Available balance</div></div>
+<div class="miner"><div class="miner-icon">⛏️</div><div class="miner-name">TAPSI MINER</div><div class="miner-sub">Your mining machine is ready</div></div>
+<div class="card"><div class="small">Mining progress</div><div class="progress"><div></div></div>
+<div class="stats"><div class="stat"><span>Mining power</span><strong>0.00</strong></div><div class="stat"><span>Mining reward</span><strong>$0.00</strong></div><div class="stat"><span>Mining time</span><strong>00:00:00</strong></div><div class="stat"><span>Mining status</span><strong style="color:#ff9a37">READY</strong></div></div></div>
+<div class="buttons"><button class="primary" onclick="showPage('deposit')">＋ DEPOSIT</button><button class="secondary" onclick="showPage('withdraw')">↗ WITHDRAW</button></div>
+</section>
+<section id="deposit" class="page"><h2>Deposit</h2>
+<div class="card"><h3>GRAM · TON Network</h3><div class="small">Send GRAM to this address:</div><div class="address" id="gramAddress">UQCo2AIoIhi0H5YmRzHPxxNm1wFw5O0GHM7p-cdYezfEaVjX</div><button class="primary action" onclick="copyAddress('gramAddress')">COPY GRAM ADDRESS</button></div>
+<div class="card"><h3>USDT · BEP20 Network</h3><div class="small">Send USDT to this address:</div><div class="address" id="usdtAddress">0x057b07157577C7B30800a2eE7df6f1d72B2D389a</div><button class="primary action" onclick="copyAddress('usdtAddress')">COPY USDT ADDRESS</button></div>
+<div class="card"><h3>Submit transaction</h3><label>Transaction ID (TXID)</label><input placeholder="Paste your transaction hash"><button class="primary action" onclick="alert('Blockchain verification is not connected yet.')">SUBMIT TXID</button><div class="note">Deposits are credited only after blockchain verification is connected.</div></div>
+</section>
+<section id="withdraw" class="page"><h2>Withdraw</h2><div class="card"><div class="small">Available balance</div><div class="balance">$0.00</div><label>Choose network</label><select><option>USDT - BEP20</option><option>GRAM - TON</option></select><label>Wallet address</label><input placeholder="Enter your wallet address"><label>Amount (Minimum $2)</label><input type="number" placeholder="Enter amount"><button class="primary action" onclick="alert('Real withdrawals are not connected yet.')">REQUEST WITHDRAWAL</button><div class="note">Network fees may apply. Withdrawals are not active until the payment backend is connected.</div></div></section>
+<section id="invite" class="page"><h2>Invite Friends</h2><div class="card"><div class="miner-icon">👥</div><h3>Invite & Earn</h3><p class="note">Your invitation link will appear here after the referral system is connected.</p><button class="primary action" onclick="alert('Referral system is not connected yet.')">INVITE FRIENDS</button></div></section>
+<section id="wallet" class="page"><h2>My Wallet</h2><div class="card"><h3>Wallet Overview</h3><div class="stats"><div class="stat"><span>Total deposits</span><strong>$0.00</strong></div><div class="stat"><span>Total withdrawals</span><strong>$0.00</strong></div></div></div><div class="card"><h3>Transaction History</h3><div class="small">No transactions yet.</div></div></section>
+</div>
+<nav><button class="active" onclick="showPage('home',this)"><span>⌂</span>HOME</button><button onclick="showPage('deposit',this)"><span>＋</span>DEPOSIT</button><button onclick="showPage('withdraw',this)"><span>↗</span>WITHDRAW</button><button onclick="showPage('invite',this)"><span>♧</span>INVITE</button><button onclick="showPage('wallet',this)"><span>▣</span>WALLET</button></nav>
+<script>
+function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');else document.querySelectorAll('nav button')[['home','deposit','withdraw','invite','wallet'].indexOf(id)].classList.add('active');window.scrollTo(0,0)}
+function copyAddress(id){let v=document.getElementById(id).innerText;let a=document.createElement('textarea');a.value=v;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();alert('Address copied!')}
+</script>
+</body></html>
