@@ -151,8 +151,12 @@ def verify_ton(txid: str) -> dict:
             transactions = payload.get('transactions', [])
             if transactions:
                 break
+        except requests.HTTPError as exc:
+        status = exc.response.status_code if exc.response is not None else 'unknown'
+        detail = exc.response.text[:300] if exc.response is not None else str(exc)
+        raise HTTPException(503, f'TON API HTTP {status}: {detail}')
     except Exception as exc:
-        raise HTTPException(503, f'TON network lookup failed: {type(exc).__name__}')
+        raise HTTPException(503, f'TON network lookup failed: {type(exc).__name__}: {str(exc)[:200]}')
     match = None
     for tx in transactions:
         try:
