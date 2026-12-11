@@ -54,27 +54,83 @@ nav button span{display:block;font-size:19px;margin-bottom:4px}
 </div>
 <nav><button class="active" onclick="showPage('home',this)"><span>⌂</span>HOME</button><button onclick="showPage('deposit',this)"><span>＋</span>DEPOSIT</button><button onclick="showPage('withdraw',this)"><span>↗</span>WITHDRAW</button><button onclick="showPage('invite',this)"><span>♧</span>INVITE</button><button onclick="showPage('wallet',this)"><span>▣</span>WALLET</button></nav>
 <script>
-const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-if(tg){tg.ready();tg.expand();}
-function showPage(id,btn){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));if(btn)btn.classList.add('active');else document.querySelectorAll('nav button')[['home','deposit','withdraw','invite','wallet'].indexOf(id)].classList.add('active');window.scrollTo(0,0)}
-function copyAddress(id){let v=document.getElementById(id).innerText;let a=document.createElement('textarea');a.value=v;document.body.appendChild(a);a.select();document.execCommand('copy');a.remove();alert('Address copied!')}
-function sendToBot(payload){
-  if(!tg || typeof tg.sendData !== 'function'){alert('لطفاً برنامه را از دکمه داخل گفت‌وگوی ربات باز کن.');return;}
-  tg.sendData(JSON.stringify(payload));
+const API_BASE_URL = 'https://web-production-2159c2ad.up.railway.app';
+
+const tg = window.Telegram?.WebApp || null;
+if (tg) {
+  tg.ready();
+  tg.expand();
 }
-function submitDeposit(){
-  const txid=document.getElementById('depositTxid').value.trim();
-  const network=document.getElementById('depositNetwork').value;
-  if(!txid){alert('TXID را وارد کن.');return;}
-  sendToBot({type:'deposit',network:network,txid:txid});
+
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  else document.querySelectorAll('nav button')[
+    ['home','deposit','withdraw','invite','wallet'].indexOf(id)
+  ].classList.add('active');
+  window.scrollTo(0,0);
 }
-function submitWithdrawal(){
-  const network=document.getElementById('withdrawNetwork').value;
-  const address=document.getElementById('withdrawAddress').value.trim();
-  const amount=Number(document.getElementById('withdrawAmount').value);
-  if(!address){alert('آدرس کیف پول را وارد کن.');return;}
-  if(!Number.isFinite(amount)||amount<2){alert('حداقل مبلغ برداشت ۲ دلار است.');return;}
-  sendToBot({type:'withdraw',network:network,address:address,amount:amount});
+
+function copyAddress(id) {
+  const v = document.getElementById(id).innerText;
+  const a = document.createElement('textarea');
+  a.value = v;
+  document.body.appendChild(a);
+  a.select();
+  document.execCommand('copy');
+  a.remove();
+  alert('Address copied!');
+}
+
+async function submitDeposit() {
+  const txid = document.getElementById('depositTxid').value.trim();
+  const network = document.getElementById('depositNetwork').value;
+
+  if (!txid) {
+    alert('TXID را وارد کن.');
+    return;
+  }
+
+  if (!tg || !tg.initData) {
+    alert('برنامه را از داخل ربات تلگرام باز کن.');
+    return;
+  }
+
+  const btn = document.querySelector('#deposit button.action:last-of-type');
+  btn.disabled = true;
+  btn.textContent = 'VERIFYING...';
+
+  try {
+    const response = await fetch(API_BASE_URL + '/api/deposit/verify', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Telegram-Init-Data': tg.initData
+      },
+      body: JSON.stringify({ network, txid })
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.detail || 'Deposit verification failed');
+    }
+
+    alert('واریز با موفقیت بررسی و ثبت شد.');
+    document.getElementById('depositTxid').value = '';
+
+  } catch (error) {
+    alert('خطا: ' + error.message);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'SUBMIT TXID';
+  }
+}
+
+function submitWithdrawal() {
+  alert('سیستم برداشت هنوز به سرور متصل نشده است.');
 }
 </script>
 </body></html>
