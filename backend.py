@@ -132,17 +132,22 @@ def ton_hash_query_forms(value: str) -> list[str]:
     ]))
 
 
+
 def verify_ton(txid: str) -> dict:
     headers = {'X-API-Key': TONCENTER_API_KEY} if TONCENTER_API_KEY else {}
     wanted = ton_hash_bytes(txid)
     candidates = ton_hash_query_forms(txid)
-    # API v3 supports exact transaction-hash and account filters, including historical transactions.
     transactions = []
+
     try:
         for candidate in candidates:
             response = requests.get(
                 f'{TON_API}/transactions',
-                params={'account': GRAM_RECEIVER, 'hash': candidate, 'limit': 5},
+                params={
+                    'account': GRAM_RECEIVER,
+                    'hash': candidate,
+                    'limit': 5
+                },
                 headers=headers,
                 timeout=25,
             )
@@ -151,12 +156,15 @@ def verify_ton(txid: str) -> dict:
             transactions = payload.get('transactions', [])
             if transactions:
                 break
-        except requests.HTTPError as exc:
+
+    except requests.HTTPError as exc:
         status = exc.response.status_code if exc.response is not None else 'unknown'
         detail = exc.response.text[:300] if exc.response is not None else str(exc)
         raise HTTPException(503, f'TON API HTTP {status}: {detail}')
+
     except Exception as exc:
         raise HTTPException(503, f'TON network lookup failed: {type(exc).__name__}: {str(exc)[:200]}')
+
     match = None
     for tx in transactions:
         try:
@@ -166,32 +174,42 @@ def verify_ton(txid: str) -> dict:
         if hmac.compare_digest(wanted, chain_hash):
             match = tx
             break
+
     if match is None:
         raise HTTPException(425, 'TON transaction not found for the receiving wallet yet. Nothing was credited; retry later.')
+
     desc = match.get('description') or {}
     if desc.get('aborted') is True:
         raise HTTPException(422, 'TON transaction was aborted.')
+
     compute = desc.get('compute_ph') or {}
     action = desc.get('action') or {}
     if compute.get('success') is False or action.get('success') is False:
         raise HTTPException(422, 'TON wallet transaction execution was not successful.')
+
     if ton_raw_address(str(match.get('account') or '')) != ton_raw_address(GRAM_RECEIVER):
         raise HTTPException(422, 'The transaction does not belong to the TAPSI MINER receiving wallet.')
+
     msg = match.get('in_msg') or {}
     if msg.get('bounced') is True:
         raise HTTPException(422, 'The incoming GRAM transfer was bounced back.')
+
     dest = msg.get('destination') or ''
     if ton_raw_address(dest) != ton_raw_address(GRAM_RECEIVER):
         raise HTTPException(422, 'This transaction was not sent to the TAPSI MINER deposit address.')
+
     value_nano = int(msg.get('value') or 0)
     if value_nano <= 0:
         raise HTTPException(422, 'No native GRAM value was received in this transaction.')
+
     tx_time = int(match.get('now') or 0)
     if tx_time <= 0 or time.time() - tx_time > MAX_DEPOSIT_AGE_HOURS * 3600 or tx_time - time.time() > 300:
         raise HTTPException(422, f'This TON payment is older than the allowed {MAX_DEPOSIT_AGE_HOURS}-hour verification window.')
+
     amount = Decimal(value_nano) / Decimal(10**9)
     sender = msg.get('source') or ''
     block_ref = match.get('block_ref') or {}
+
     return {
         'amount': format(amount, 'f'),
         'asset': 'GRAM',
@@ -199,6 +217,8 @@ def verify_ton(txid: str) -> dict:
         'block_ref': str(block_ref.get('seqno', match.get('lt', ''))),
         'canonical_hash': ton_hash_bytes(str(match.get('hash') or txid)).hex(),
     }
+
+
 
 
 def rpc(method: str, params: list):
