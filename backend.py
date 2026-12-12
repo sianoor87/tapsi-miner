@@ -62,6 +62,18 @@ def db():
         status TEXT NOT NULL,
         FOREIGN KEY(deposit_id) REFERENCES deposits(id)
     )''')
+        conn.execute('''CREATE TABLE IF NOT EXISTS users (
+        user_id INTEGER PRIMARY KEY,
+        username TEXT,
+        first_seen TEXT NOT NULL
+    )''')
+
+    conn.execute('''CREATE TABLE IF NOT EXISTS referrals (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        inviter_id INTEGER NOT NULL,
+        invited_id INTEGER NOT NULL UNIQUE,
+        created_at TEXT NOT NULL
+    )''')
     conn.commit()
     return conn
 
