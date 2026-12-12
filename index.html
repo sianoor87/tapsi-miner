@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -36,6 +37,7 @@ nav button span{display:block;font-size:19px;margin-bottom:4px}
 <body>
 <div class="app">
 <header><div class="brand">TAPSI <span>MINER</span></div><div class="status">● SYSTEM ONLINE</div></header>
+
 <section id="home" class="page active">
 <div class="card"><div class="welcome">Welcome back, Miner!</div><h2>Your Total Balance</h2><div class="balance">$0.00</div><div class="small">Available balance</div></div>
 <div class="miner"><div class="miner-icon">⛏️</div><div class="miner-name">TAPSI MINER</div><div class="miner-sub">Your mining machine is ready</div></div>
@@ -43,20 +45,42 @@ nav button span{display:block;font-size:19px;margin-bottom:4px}
 <div class="stats"><div class="stat"><span>Mining power</span><strong>0.00</strong></div><div class="stat"><span>Mining reward</span><strong>$0.00</strong></div><div class="stat"><span>Mining time</span><strong>00:00:00</strong></div><div class="stat"><span>Mining status</span><strong style="color:#ff9a37">READY</strong></div></div></div>
 <div class="buttons"><button class="primary" onclick="showPage('deposit')">＋ DEPOSIT</button><button class="secondary" onclick="showPage('withdraw')">↗ WITHDRAW</button></div>
 </section>
+
 <section id="deposit" class="page"><h2>Deposit</h2>
 <div class="card"><h3>GRAM · TON Network</h3><div class="small">Send GRAM to this address:</div><div class="address" id="gramAddress">UQCo2AIoIhi0H5YmRzHPxxNm1wFw5O0GHM7p-cdYezfEaVjX</div><button class="primary action" onclick="copyAddress('gramAddress')">COPY GRAM ADDRESS</button></div>
 <div class="card"><h3>USDT · BEP20 Network</h3><div class="small">Send USDT to this address:</div><div class="address" id="usdtAddress">0x057b07157577C7B30800a2eE7df6f1d72B2D389a</div><button class="primary action" onclick="copyAddress('usdtAddress')">COPY USDT ADDRESS</button></div>
 <div class="card"><h3>Submit transaction</h3><label>Network</label><select id="depositNetwork"><option value="GRAM_TON">GRAM - TON</option><option value="USDT_BEP20">USDT - BEP20</option></select><label>Transaction ID (TXID)</label><input id="depositTxid" placeholder="Paste your transaction hash"><button class="primary action" onclick="submitDeposit()">SUBMIT TXID</button><div class="note">Your TXID request will be sent to the TAPSI MINER bot for review. It is not credited automatically.</div></div>
 </section>
+
 <section id="withdraw" class="page"><h2>Withdraw</h2><div class="card"><div class="small">Available balance</div><div class="balance">$0.00</div><label>Choose network</label><select id="withdrawNetwork"><option value="USDT_BEP20">USDT - BEP20</option><option value="GRAM_TON">GRAM - TON</option></select><label>Wallet address</label><input id="withdrawAddress" placeholder="Enter your wallet address"><label>Amount (Minimum $2)</label><input id="withdrawAmount" type="number" min="2" step="0.01" placeholder="Enter amount"><button class="primary action" onclick="submitWithdrawal()">REQUEST WITHDRAWAL</button><div class="note">This sends a withdrawal request to the bot. No funds are transferred automatically.</div></div></section>
-<section id="invite" class="page"><h2>Invite Friends</h2><div class="card"><div class="miner-icon">👥</div><h3>Invite & Earn</h3><p class="note">Your invitation link will appear here after the referral system is connected.</p><button class="primary action" onclick="alert('Referral system is not connected yet.')">INVITE FRIENDS</button></div></section>
+
+<section id="invite" class="page">
+<h2>Invite Friends</h2>
+<div class="card">
+<div class="miner-icon">👥</div>
+<h3>Invite & Earn</h3>
+<p class="note">Your personal referral link. Share it with your friends to invite them to TAPSI MINER.</p>
+<div class="address" id="referralLink">Loading your referral link...</div>
+<button class="primary action" onclick="copyReferral()">COPY MY REFERRAL LINK</button>
+<button class="secondary action" onclick="shareReferral()">SHARE WITH FRIENDS</button>
+</div>
+</section>
+
 <section id="wallet" class="page"><h2>My Wallet</h2><div class="card"><h3>Wallet Overview</h3><div class="stats"><div class="stat"><span>Total deposits</span><strong>$0.00</strong></div><div class="stat"><span>Total withdrawals</span><strong>$0.00</strong></div></div></div><div class="card"><h3>Transaction History</h3><div class="small">No transactions yet.</div></div></section>
 </div>
-<nav><button class="active" onclick="showPage('home',this)"><span>⌂</span>HOME</button><button onclick="showPage('deposit',this)"><span>＋</span>DEPOSIT</button><button onclick="showPage('withdraw',this)"><span>↗</span>WITHDRAW</button><button onclick="showPage('invite',this)"><span>♧</span>INVITE</button><button onclick="showPage('wallet',this)"><span>▣</span>WALLET</button></nav>
+
+<nav>
+<button class="active" onclick="showPage('home',this)"><span>⌂</span>HOME</button>
+<button onclick="showPage('deposit',this)"><span>＋</span>DEPOSIT</button>
+<button onclick="showPage('withdraw',this)"><span>↗</span>WITHDRAW</button>
+<button onclick="showPage('invite',this)"><span>♧</span>INVITE</button>
+<button onclick="showPage('wallet',this)"><span>▣</span>WALLET</button>
+</nav>
+
 <script>
 const API_BASE_URL = 'https://web-production-2159c2ad.up.railway.app';
-
 const tg = window.Telegram?.WebApp || null;
+
 if (tg) {
   tg.ready();
   tg.expand();
@@ -70,7 +94,73 @@ function showPage(id, btn) {
   else document.querySelectorAll('nav button')[
     ['home','deposit','withdraw','invite','wallet'].indexOf(id)
   ].classList.add('active');
+  if (id === 'invite') loadReferral();
   window.scrollTo(0,0);
+}
+
+function getReferralLink() {
+  const user = tg?.initDataUnsafe?.user;
+  if (!user?.id) return null;
+  return 'https://t.me/tapsiminerbot?startapp=ref_' + user.id;
+}
+
+function loadReferral() {
+  const link = getReferralLink();
+  const element = document.getElementById('referralLink');
+
+  if (!link) {
+    element.textContent = 'Please open TAPSI MINER inside Telegram to get your personal referral link.';
+    return;
+  }
+
+  element.textContent = link;
+}
+
+async function copyReferral() {
+  const link = getReferralLink();
+
+  if (!link) {
+    alert('Please open TAPSI MINER from its Telegram bot first.');
+    return;
+  }
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(link);
+    } else {
+      const field = document.createElement('textarea');
+      field.value = link;
+      field.style.position = 'fixed';
+      field.style.opacity = '0';
+      document.body.appendChild(field);
+      field.select();
+      document.execCommand('copy');
+      field.remove();
+    }
+    alert('Your referral link has been copied!');
+  } catch (error) {
+    alert('Could not copy the link. Please try again.');
+  }
+}
+
+function shareReferral() {
+  const link = getReferralLink();
+
+  if (!link) {
+    alert('Please open TAPSI MINER from its Telegram bot first.');
+    return;
+  }
+
+  const shareUrl = 'https://t.me/share/url?url=' +
+    encodeURIComponent(link) +
+    '&text=' +
+    encodeURIComponent('Join me on TAPSI MINER!');
+
+  if (tg && tg.openTelegramLink) {
+    tg.openTelegramLink(shareUrl);
+  } else {
+    window.open(shareUrl, '_blank');
+  }
 }
 
 function copyAddress(id) {
@@ -132,5 +222,8 @@ async function submitDeposit() {
 function submitWithdrawal() {
   alert('سیستم برداشت هنوز به سرور متصل نشده است.');
 }
+
+loadReferral();
 </script>
-</body></html>
+</body>
+</html>
